@@ -10,6 +10,8 @@
 
 Explorador de perfiles de GitHub: busca cualquier usuario y obtén sus lenguajes, repositorios destacados y su actividad a lo largo de los años. Usa solo la API pública de GitHub, sin backend.
 
+![Perfil analizado: estadísticas, gráfico de lenguajes, repos por año y lista de repositorios](docs/screenshots/github-visualizer.png)
+
 ## ✨ Funcionalidades
 
 - **Perfil completo**: avatar, bio, ubicación, empresa, web, antigüedad, seguidores y seguidos.
