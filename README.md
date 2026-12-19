@@ -1,31 +1,68 @@
-# 📊 Visualizador de Actividad de GitHub
+# 📊 GitHub Visualizer
 
-Una aplicación web interactiva diseñada para explorar perfiles de GitHub, analizar repositorios y visualizar tendencias de lenguajes de programación mediante el consumo eficiente de la API pública de GitHub.
+[![CI](https://github.com/whaixiao/github-visualizer/actions/workflows/ci.yml/badge.svg)](https://github.com/whaixiao/github-visualizer/actions/workflows/ci.yml)
+![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
+![Recharts](https://img.shields.io/badge/Recharts-8884d8?style=flat-square)
 
-## ✨ Características Principales
+Explorador de perfiles de GitHub: busca cualquier usuario y obtén sus lenguajes, repositorios destacados y su actividad a lo largo de los años. Usa solo la API pública de GitHub, sin backend.
 
-* **Búsqueda de Perfiles:** Exploración de usuarios de GitHub mostrando sus estadísticas principales (seguidores, repositorios públicos, avatar).
-* **Procesamiento ETL (Extract, Transform, Load):** Extracción de grandes volúmenes de datos JSON, transformación de la información y filtrado lógico para extraer el "Top 5" de repositorios con más estrellas.
-* **Visualización de Datos:** Representación gráfica de los lenguajes de programación más utilizados por el usuario mediante gráficos de barras interactivos.
-* **Optimización y Caché:** Implementación de un sistema de almacenamiento temporal (`sessionStorage`) para minimizar las peticiones redundantes a la API de GitHub, mejorando los tiempos de carga y evitando agotar los límites de la API.
+## ✨ Funcionalidades
 
-## 🛠️ Tecnologías y Herramientas
+- **Perfil completo**: avatar, bio, ubicación, empresa, web, antigüedad, seguidores y seguidos.
+- **Estadísticas**: repositorios, estrellas y forks totales. Los forks se excluyen por defecto y se pueden incluir con un interruptor.
+- **Gráfico de lenguajes** (donut) con los colores oficiales de GitHub. **Al pulsar un lenguaje se filtran los repositorios.**
+- **Repositorios creados por año**, sin huecos entre años.
+- **Lista de repositorios** ordenable por estrellas, forks o actividad reciente, con etiquetas de *fork* y *archivado* y paginación "Ver más".
+- **URLs compartibles** (`?user=torvalds`) y **búsquedas recientes**.
+- **Errores claros**: usuario inexistente, nombre no válido, sin conexión y **límite de la API** (indica cuándo se podrá volver a buscar).
+- **Interfaz accesible**: skeleton de carga, `aria-live`, controles con teclado y respeto a `prefers-reduced-motion`.
 
-* **Frontend:** React, TypeScript, Vite
-* **Visualización:** Recharts
-* **Gestión de estado y peticiones:** React Hooks (`useState`, `useEffect`), Fetch API
-* **Arquitectura:** Estructura preparada en subcarpetas para escalabilidad futura (ej. integración de un backend propio).
+## ⚙️ Cómo funciona
 
-## 📂 Estructura del Proyecto
+```
+Búsqueda ──▶ lib/github.ts ──▶ API de GitHub (/users/:u + /users/:u/repos paginado)
+                 │                     │
+                 │  caché localStorage (TTL 10 min, solo los campos necesarios)
+                 ▼
+          lib/analysis.ts  (funciones puras, con tests)
+          languageStats · reposByYear · totals · sortRepos
+                 ▼
+          Componentes React + Recharts
+```
 
-El proyecto está organizado en un formato monorepo para facilitar la separación de responsabilidades:
+- **Paginación**: sigue la cabecera `Link` de la API hasta 500 repositorios (5 páginas). Si el usuario tiene más, la app lo indica.
+- **Límite de peticiones**: sin token, GitHub permite 60 peticiones/hora. La caché de 10 minutos evita repetir peticiones, y la cabecera `x-ratelimit-reset` se usa para avisar de cuándo se libera el límite.
+- **Separación de responsabilidades**: la lógica de datos (`lib/`) no depende de React y está cubierta con tests (`node:test`).
 
-```text
-github-visualizer/
-├── frontend/          # Aplicación cliente construida con React y TypeScript
-│   ├── src/
-│   │   ├── services/  # Lógica de consumo de API y caché (githubService.ts)
-│   │   ├── App.tsx    # Componente principal e interfaz de usuario
-│   │   └── ...
-│   └── package.json
-└── README.md
+## 🚀 Puesta en marcha
+
+```bash
+cd frontend
+pnpm install
+pnpm dev        # http://localhost:5173
+```
+
+## 🧪 Calidad
+
+```bash
+pnpm lint       # ESLint + typescript-eslint
+pnpm test       # tests de la lógica de análisis
+pnpm build      # comprobación de tipos + build de producción
+```
+
+GitHub Actions ejecuta los tres pasos en cada push y pull request.
+
+## 📁 Estructura
+
+```
+frontend/src/
+├── lib/
+│   ├── github.ts        # Cliente de la API: errores tipados, paginación y caché
+│   ├── analysis.ts      # Transformaciones de datos (puras)
+│   ├── colors.ts        # Colores de lenguajes de GitHub
+│   └── format.ts        # Fechas relativas
+├── components/          # SearchBar, ProfileCard, Charts, RepoList
+└── App.tsx
+```
