@@ -6,6 +6,8 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
 ![Recharts](https://img.shields.io/badge/Recharts-8884d8?style=flat-square)
 
+**[▶ Probar la demo](https://whaixiao.github.io/github-visualizer/)**
+
 Explorador de perfiles de GitHub: busca cualquier usuario y obtén sus lenguajes, repositorios destacados y su actividad a lo largo de los años. Usa solo la API pública de GitHub, sin backend.
 
 ## ✨ Funcionalidades
@@ -52,7 +54,7 @@ pnpm test       # tests de la lógica de análisis
 pnpm build      # comprobación de tipos + build de producción
 ```
 
-GitHub Actions ejecuta los tres pasos en cada push y pull request.
+GitHub Actions ejecuta los tres pasos en cada push y pull request, y cada push a `main` publica la demo en GitHub Pages.
 
 ## 📁 Estructura
 
